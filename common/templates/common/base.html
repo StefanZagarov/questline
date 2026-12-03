@@ -55,6 +55,7 @@
         {% if messages %}
           <p class="error-box-title">The Adventure Guild does not approve:</p>
           {% for message in messages %}
+            {% if not forloop.first %}<hr class="error-divider">{% endif %}
             <p class="error-message">{{ message }}</p>
             <p class="message-tag">{{ message.extra_tags|transform_underscore }}</p>
           {% endfor %}

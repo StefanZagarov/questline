@@ -1,5 +1,6 @@
 const canvas = document.querySelector(".map-canvas"); // the coordinate space
 const edges = document.querySelector("[data-edges]");
+const mapErrors = JSON.parse(document.getElementById("map-errors").textContent);
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -88,7 +89,8 @@ function populatePreview(group) {
     ? "SIDE QUEST"
     : `QUEST ${group.dataset.questIndex} OF ${group.dataset.questTotal}`;
   previewDialog.querySelector("[data-preview-optional]").hidden = !isOptional;
-  previewDialog.querySelector("[data-preview-title]").textContent = preview.title;
+  previewDialog.querySelector("[data-preview-title]").textContent =
+    preview.title;
 
   const body = previewDialog.querySelector("[data-preview-body]");
   body.hidden = !preview.description;
@@ -116,7 +118,9 @@ function populatePreview(group) {
   previewDialog.querySelector("[data-preview-objective-count]").textContent =
     `${objectiveCount} TRIAL${objectiveCount === 1 ? "" : "S"}`;
 
-  const objectiveList = previewDialog.querySelector("[data-preview-objectives]");
+  const objectiveList = previewDialog.querySelector(
+    "[data-preview-objectives]",
+  );
   const emptyState = previewDialog.querySelector("[data-preview-empty]");
   objectiveList.replaceChildren();
   objectiveList.hidden = objectiveCount === 0;
@@ -225,6 +229,47 @@ function drawEdges() {
       edges.appendChild(path);
     });
   });
+}
+
+function renderErrors() {
+  if (mapErrors.length === 0) return;
+
+  const errorTemplate = document.querySelector("[data-map-error-template]");
+  const errorList = document.querySelector("[data-map-errors-list]");
+
+  mapErrors.forEach((mapError) => {
+    const errorTypeTransform = mapError.error_type.replaceAll("_", " ");
+
+    mapError.quest_ids.forEach((questId) => {
+      const questGroup = document.querySelector(`[data-quest-id="${questId}"]`);
+      questGroup.classList.add("is-invalid");
+
+      // 1. Get the tooltip container
+      const tooltipContainer = questGroup.querySelector("[data-quest-errors]");
+      // 2. Clone the template
+      const errorRow = errorTemplate.content.cloneNode(true);
+      // 3. Fill the copy
+      errorRow.querySelector("[data-error-tag]").textContent =
+        errorTypeTransform;
+      errorRow.querySelector("[data-error-message]").textContent =
+        mapError.message;
+      // 4. Append to the tooltip container
+      tooltipContainer.append(errorRow);
+    });
+
+    const errorListClone = errorTemplate.content.cloneNode(true);
+    errorListClone.querySelector("[data-error-tag]").textContent =
+      errorTypeTransform;
+    errorListClone.querySelector("[data-error-message]").textContent =
+      mapError.message;
+    errorList.append(errorListClone);
+  });
+
+  const errorButton = document.querySelector("[data-map-errors-button]");
+  errorButton.classList.add("has-errors");
+  errorButton.disabled = false;
+  document.querySelector("[data-map-errors-label]").textContent =
+    `${mapErrors.length} PROBLEM${mapErrors.length === 1 ? "" : "S"}`;
 }
 
 // ---- MOVE ----
@@ -383,3 +428,4 @@ previewDialog.addEventListener("close", () => {
 
 fitCanvasToQuests();
 drawEdges();
+renderErrors();

@@ -5,6 +5,7 @@
         href="{% static 'questlines/css/questline-map.css' %}">
 {% endblock %}
 {% block extra_js %}
+  {{ map_errors|json_script:"map-errors" }}
   <script src="{% static 'questlines/js/map.js'%}" type="module" defer></script>
   <script src="{% static 'questlines/js/quest-drawer.js'%}" type="module" defer></script>
 {% endblock %}
@@ -53,6 +54,9 @@
       <div>
         <span class="sw-sealed">■</span> sealed
       </div>
+      <div>
+        <span class="sw-error">■</span> needs fixing
+      </div>
       <div class="sep">▣ task · ◄► meter · ✎ reflection</div>
       <div class="sep">↓ quests within a step · → a new step begins · ╌╌ optional</div>
     </div>
@@ -66,6 +70,15 @@
            href="{% url 'questline-edit' questline.pk %}">~ EDIT QUESTLINE</a>
         <span class="map-toolbar-sep"></span>
         <span class="map-toolbar-count" data-quest-count>{{ questline.quests.count }} quest{{ questline.quests.count|pluralize }}</span>
+        {# popovertarget opens/closes the list with no JS; renders valid, JS flips it to errors #}
+        <button class="map-tool map-tool-status"
+                type="button"
+                popovertarget="map-errors-list"
+                data-map-errors-button
+                disabled>
+          <span data-map-errors-label>✓ NO PROBLEMS</span>
+        </button>
+        <div class="map-errors-list" id="map-errors-list" popover data-map-errors-list></div>
       </div>
       <div class="map-canvas">
         <svg class="map-edges" data-edges>
@@ -110,7 +123,8 @@
             {% endcomment %}
             <a class="qcard qcard-draft{% if quest.is_optional %} qcard-optional{% endif %}"
                draggable="false"
-               href="#quest-preview">
+               href="#quest-preview"
+               aria-describedby="quest-errors-{{ quest.pk }}">
               {% if quest.is_optional %}<div class="optional-flag">OPTIONAL PATH</div>{% endif %}
               <div class="crumb">
                 {% if quest.is_optional %}
@@ -121,6 +135,9 @@
               </div>
               <div class="qtitle">{{ quest.title }}</div>
             </a>
+            {# both show only once JS adds .is-invalid to this .qgroup #}
+            <span class="qcard-marker" aria-hidden="true">!</span>
+            <div class="quest-errors" id="quest-errors-{{ quest.pk }}" data-quest-errors></div>
           </div>
         {% empty %}
           <div class="map-empty" data-empty>
@@ -137,4 +154,10 @@
   {# renders inline, with this page's context — a text split, not a routing one #}
   {% include 'questlines/_quest-drawer.html' %}
   {% include 'questlines/_quest-preview.html' %}
+  {# one problem row, cloned by map.js into the toolbar list and each card's tooltip #}
+  <template data-map-error-template>
+    <hr class="error-divider">
+    <span class="message-tag" data-error-tag></span>
+    <p class="error-message" data-error-message></p>
+  </template>
 {% endblock %}

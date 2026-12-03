@@ -14,6 +14,7 @@ from questlines.forms import (
 )
 from questlines.mixins import ObjectiveSaveMixin
 from questlines.models import ChecklistObjective, Quest, Questline, SliderObjective
+from questlines.validation import validate_questline
 
 # The quest views are AJAX-only: the map's drawer POSTs to them and they answer
 # with JSON, never a page. LoginRequiredMixin proves WHO you are; the get_queryset
@@ -180,6 +181,8 @@ class EditMapView(LoginRequiredMixin, views.DetailView):
         # Unbound (no data) — it only renders here; CreateQuestView validates it.
         # questline_pk scopes the prerequisite dropdown to this questline's quests.
         context["form"] = QuestForm(questline_pk=self.object.pk)
+        # Validate the map on page load, and on change, and paint the invalid quests
+        context["map_errors"] = validate_questline(self.object)
         return context
 
     # get_object() searches whatever this returns, so narrowing it means someone

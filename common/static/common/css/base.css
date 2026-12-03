@@ -415,6 +415,17 @@ a.brand-row:focus-visible {
 .error-box:not(:has(.error-message)) {
   display: none;
 }
+/* dashed rule between problems: the home .error-box and the map's list and card
+   tooltips. The first in a container has nothing above it, so it hides. */
+.error-divider {
+  grid-column: 1 / -1;
+  margin: 0;
+  border: 0;
+  border-top: 2px dashed rgba(161, 52, 31, 0.4);
+}
+.error-divider:first-child {
+  display: none;
+}
 .error-box-title {
   grid-column: 1 / -1;
   margin: 0 0 4px;

@@ -77,10 +77,20 @@
 .sw-sealed {
   color: #9c9077;
 }
+.sw-error {
+  color: #a1341f;
+}
 
 /* ---- the canvas + its docked toolbar ---- */
-.map-scroll {
-  overflow-x: auto;
+/* Scroll only when the viewport is narrower than the 990px canvas plus the page's
+   28px side padding. overflow-x: auto also clips vertically (CSS can't scroll one
+   axis and leave the other visible), so on wide screens leaving it off lets the
+   error tooltips of top-row cards overlap the toolbar and legend instead of
+   being cut off. */
+@media (width < 1046px) {
+  .map-scroll {
+    overflow-x: auto;
+  }
 }
 
 /* same dashed rule as the canvas, minus the bottom edge, so the toolbar
@@ -335,6 +345,167 @@
   color: #f0e2bc;
   padding: 2px 10px;
   white-space: nowrap;
+}
+
+/* ---- map validation: faulty Quests ---- */
+/* JS adds .is-invalid to a .qgroup named in any problem's quest_ids. The marker and
+   tooltip are always in the markup; this class alone decides whether they show. */
+.qgroup.is-invalid .qcard {
+  background: #f1d2c2;
+  border-color: #a1341f;
+  box-shadow: 4px 4px 0 #a1341f;
+}
+.qgroup.is-invalid .qcard .crumb {
+  color: #a1341f;
+}
+.qgroup.is-invalid .qcard .qtitle {
+  color: var(--ink-dark);
+}
+.qcard-marker {
+  display: none;
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  z-index: 3; /* same layer as .qcard-actions, opposite corner */
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--paper);
+  background: #a1341f;
+  border: 2px solid var(--ink-dark);
+}
+.qgroup.is-invalid .qcard-marker {
+  display: flex;
+}
+/* Rows are a .message-tag + .error-message pair from base.css, so this is a
+   two-column grid: badge left, message right. */
+.quest-errors {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: -20px;
+  margin-bottom: 24px; /* clears the "!" marker, which pokes 11px above the card */
+  width: 330px;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  background: #e4d0af; /* same as the toolbar list and the home .error-box */
+  border: 3px solid #a1341f;
+  box-shadow: 4px 4px 0 var(--ink);
+  pointer-events: none; /* never steals the hover or a drag from the card */
+}
+/* the arrow pointing down at the "!" marker: a 16px square turned 45°, bordered on
+   two sides. left is tuned by eye so the tip lands on the marker's centre. */
+.quest-errors::before {
+  content: "";
+  position: absolute;
+  bottom: -11px;
+  left: 7.5px;
+  width: 16px;
+  height: 16px;
+  background: #e4d0af;
+  border-right: 3px solid #a1341f;
+  border-bottom: 3px solid #a1341f;
+  transform: rotate(45deg);
+}
+.quest-errors .message-tag {
+  justify-self: start;
+  font-size: 10px;
+  padding: 3px 7px;
+}
+.quest-errors .error-message {
+  font-size: 14px;
+}
+.qgroup.is-invalid:hover {
+  z-index: 3; /* lift the hovered card so its tooltip covers its neighbours */
+}
+/* keyboard users get it too: Tab onto the card shows the same tooltip */
+.qgroup.is-invalid:hover .quest-errors,
+.qgroup.is-invalid:has(.qcard:focus-visible) .quest-errors {
+  display: grid;
+}
+.qgroup.is-dragging .quest-errors {
+  display: none;
+}
+
+/* ---- map validation: toolbar button + problem list ---- */
+/* Always shown. Green + disabled = the map is valid (nothing to list); JS adds
+   .has-errors and removes disabled when mapErrors isn't empty. */
+.map-tool-status {
+  margin-left: auto; /* pushed to the toolbar's free right end */
+  background: var(--green);
+  color: var(--paper);
+  border-color: var(--ink-dark);
+}
+.map-tool-status:disabled {
+  cursor: default;
+}
+/* a disabled button has nothing to press, so no hover or press feedback */
+.map-tool-status:disabled:hover {
+  background: var(--green);
+  color: var(--paper);
+}
+.map-tool-status:disabled:active {
+  transform: none;
+  box-shadow: 3px 3px 0 rgba(58, 44, 21, 0.25);
+}
+.map-tool-status.has-errors {
+  background: #a1341f;
+}
+.map-tool-status.has-errors:hover {
+  background: #8a2a17;
+  color: var(--paper);
+}
+/* chevron outside the label span, so JS rewriting the label leaves it alone.
+   The list is the button's next sibling, so :has(+ …:popover-open) flips it.
+   The "/ ''" alt text keeps screen readers from announcing the glyph; the
+   browser already reports open/closed through popovertarget. */
+.map-tool-status.has-errors::after {
+  content: "▾" / "";
+  display: inline-block;
+  margin-left: 8px;
+  transition: transform 0.15s ease;
+}
+.map-tool-status:has(+ .map-errors-list:popover-open)::after {
+  transform: rotate(180deg);
+}
+/* A popover: the browser opens/closes it from the button's popovertarget,
+   closes it on Esc or an outside click, and draws it above everything. */
+.map-errors-list {
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 14px;
+  border: 3px solid #a1341f;
+  background: #e4d0af;
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
+}
+.map-errors-list:popover-open {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 12px;
+}
+.map-errors-list .message-tag {
+  justify-self: start;
+}
+/* popovertarget makes the button the list's implicit anchor. Where anchor
+   positioning exists, pin the list under it (flipping above if the viewport runs
+   out); elsewhere keep the browser's default centred placement — inset/margin are
+   reset only inside @supports, or the list would land at the page's top-left. */
+@supports (position-area: block-end) {
+  .map-errors-list {
+    inset: auto;
+    margin: 0;
+    margin-block-start: 6px;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block;
+  }
 }
 
 /* ---- objective pills (rendered once Objective exists) ---- */
