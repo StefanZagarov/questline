@@ -46,7 +46,7 @@
             </div>
           {% else %}
             <form method="POST"
-                  action="{% url 'accept' questline.pk %}?page={{ request.GET.page }}&q={{ request.GET.q|urlencode }}">
+                  action="{% url 'questline-accept' questline.pk %}?page={{ request.GET.page }}&q={{ request.GET.q|urlencode }}">
               {% csrf_token %}
               <div class="public-map-action-option">
                 <button class="public-map-primary-action">

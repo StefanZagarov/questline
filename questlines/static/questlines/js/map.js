@@ -1,6 +1,8 @@
 const canvas = document.querySelector(".map-canvas"); // the coordinate space
 const edges = document.querySelector("[data-edges]");
-const mapErrors = JSON.parse(document.getElementById("map-errors").textContent);
+const mapErrors = JSON.parse(
+  document.getElementById("map-errors")?.textContent ?? "[]",
+);
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

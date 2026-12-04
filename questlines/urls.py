@@ -15,7 +15,14 @@ urlpatterns = [
         views.DeleteQuestlineView.as_view(),
         name="questline-delete",
     ),
-    path("<int:pk>/accept/", views.AcceptQuestlineView.as_view(), name="accept"),
+    path(
+        "<int:pk>/accept/", views.AcceptQuestlineView.as_view(), name="questline-accept"
+    ),
+    path(
+        "<int:pk>/duplicate/",
+        views.DuplicateQuestlineView.as_view(),
+        name="questline-duplicate",
+    ),
     path(
         "<int:pk>/map-public",
         views.PublicQuestlineDetailView.as_view(),

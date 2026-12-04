@@ -83,7 +83,7 @@
         </div>
       </section>
       <section class="ql-section ql-section--private">
-        <h2 class="section-title">◈ PRIVATE</h2>
+        <h2 class="section-title">◉ PRIVATE</h2>
         <div class="ql-grid">
           {% for questline in private %}
             {% include 'common/_questline-card.html' with questline=questline %}
@@ -109,7 +109,7 @@
       </section>
     {% else %}
       <h1 class="hero-title">
-        <a class="guest-home-login" href="{% url 'login' %}">LOGIN</a> TO CREATE QUESTLINES
+        <a class="guest-home-login" href="{% url 'login' %}">LOGIN</a> TO START ADVENTURES
       </h1>
       <p class="hero-sub">Or explore public maps without an account.</p>
     {% endif %}

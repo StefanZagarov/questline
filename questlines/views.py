@@ -13,7 +13,8 @@ from questlines.forms import (
     QuestlineStatusForm,
 )
 from questlines.mixins import ObjectiveSaveMixin
-from questlines.models import ChecklistObjective, Quest, Questline, SliderObjective
+from questlines.models import Quest, Questline
+from questlines.services import duplicate_questline
 from questlines.validation import validate_questline
 
 # The quest views are AJAX-only: the map's drawer POSTs to them and they answer
@@ -34,6 +35,23 @@ class CreateQuestlineView(LoginRequiredMixin, views.CreateView):
         return super().form_valid(form)
 
 
+class DuplicateQuestlineView(LoginRequiredMixin, views.View):
+    def post(self, request, pk):
+        # 0. Get the user's questlines only
+        eligible_questlines = Questline.objects.filter(author=request.user)
+        # 1. Get the source questline
+        questline = get_object_or_404(eligible_questlines, pk=pk)
+        # 2. Call the duplicate function - we make sure the new title does not exceed the allowed max length for a title
+        max_length = Questline._meta.get_field("title").max_length
+        questline_title = questline.title
+        append_text = " (Copy)"
+        trim_title = questline_title[: max_length - len(append_text)].rstrip()
+        new_title = f"{trim_title}{append_text}"
+        duplicate_questline(questline, new_title, request.user, Questline.Status.DRAFT)
+        # 3. Redirect to home
+        return redirect("home")
+
+
 # Deep copy a questline
 class AcceptQuestlineView(LoginRequiredMixin, views.View):
     # 0. Rollback boundary - making the copy atomic
@@ -44,68 +62,15 @@ class AcceptQuestlineView(LoginRequiredMixin, views.View):
         eligible_questlines = Questline.objects.filter(
             status=Questline.Status.PUBLIC
         ).exclude(author=request.user)
+
         # 3. Get the specific questline. `pk` comes from the route url `<int:pk>/accept/`
-        source = get_object_or_404(eligible_questlines, pk=pk)
-        # 4. Copy the questline - create constructs and saves the new database row immediately
-        copy = Questline.objects.create(
-            title=source.title,
-            description=source.description,
-            category=source.category,
-            difficulty=source.difficulty,
-            author=request.user,
-            status=Questline.Status.PRIVATE,
+        questline = get_object_or_404(eligible_questlines, pk=pk)
+        duplicate_questline(
+            questline, questline.title, request.user, Questline.Status.PRIVATE
         )
-        # 5. Clone the Quest rows without prerequisites yet
-        quest_map = {}
-        for source_quest in source.quests.all():
-            copied_quest = Quest.objects.create(
-                # Copy the Quest fields from the source
-                title=source_quest.title,
-                description=source_quest.description,
-                is_optional=source_quest.is_optional,
-                coord_x=source_quest.coord_x,
-                coord_y=source_quest.coord_y,
-                questline=copy,
-            )
-            # 5.1 Copy the objectives
-            for source_objective in source_quest.objectives.all():
-                if source_objective.objective_type == "checklistobjective":
-                    ChecklistObjective.objects.create(
-                        quest=copied_quest,
-                        order=source_objective.order,
-                        title=source_objective.title,
-                        description=source_objective.description,
-                    )
-                elif source_objective.objective_type == "sliderobjective":
-                    source_slider = source_objective.sliderobjective
-                    SliderObjective.objects.create(
-                        quest=copied_quest,
-                        order=source_objective.order,
-                        title=source_objective.title,
-                        description=source_objective.description,
-                        min_value=source_slider.min_value,
-                        goal_value=source_slider.goal_value,
-                    )
-
-            quest_map[source_quest.pk] = copied_quest
-        # 6. Now iterate the prerequisites
-        # 6.1 Loop through every Quest belonging to the original Questline
-        for source_quest in source.quests.all():
-            # 6.2 Uses the original Quest’s primary key to retrieve its corresponding copied Quest
-            copied_quest = quest_map[source_quest.pk]
-            # 6.3 Fresh list for this copied Quest's prerequisite relationship
-            copied_prerequisites = []
-
-            # 6.4 Loops through every Quest required by the original Quest
-            for source_prerequisite in source_quest.prerequisite_quests.all():
-                # 6.5 Finds the copied version of each original prerequisite and adds it to the list. This prevents the new Quest from linking back to the original Questline
-                copied_prerequisites.append(quest_map[source_prerequisite.pk])
-
-            # 6.6 Replaces the copied Quest’s many-to-many prerequisite relationships with that translated list. An empty list correctly means it has no prerequisites.
-            copied_quest.prerequisite_quests.set(copied_prerequisites)
 
         # Build the redirect url, preserve the page and the search input
-        redirect_url = reverse("map-public", kwargs={"pk": source.pk})
+        redirect_url = reverse("map-public", kwargs={"pk": questline.pk})
         # Adding temporary success state to the redirect
         query_parameters = request.GET.copy()
         query_parameters["accepted"] = "1"

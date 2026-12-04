@@ -32,7 +32,7 @@
         <button name="status"
                 value="private"
                 class="ql-card-menu-action ql-card-menu-action--private">
-          <span aria-hidden="true">◈</span>
+          <span aria-hidden="true">◉</span>
           <span>PRIVATE</span>
         </button>
         <button name="status"
@@ -40,6 +40,22 @@
                 class="ql-card-menu-action ql-card-menu-action--draft">
           <span aria-hidden="true">✎</span>
           <span>DRAFT</span>
+        </button>
+      </form>
+      <div class="ql-card-menu-divider"></div>
+      <form method="POST" action={% url 'questline-duplicate' questline.pk %}>
+        {% csrf_token %}
+        <button class="ql-card-menu-action">
+          <svg width="12"
+               height="12"
+               viewBox="0 0 12 12"
+               fill="currentColor"
+               shape-rendering="crispEdges"
+               aria-hidden="true">
+            <path d="M0 0h8v4H6V2H2v4h2v2H0z" />
+            <path d="M4 4h8v8H4z" />
+          </svg>
+          <span>DUPLICATE</span>
         </button>
       </form>
       <div class="ql-card-menu-divider"></div>

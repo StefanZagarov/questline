@@ -70,11 +70,12 @@
            href="{% url 'questline-edit' questline.pk %}">~ EDIT QUESTLINE</a>
         <span class="map-toolbar-sep"></span>
         <span class="map-toolbar-count" data-quest-count>{{ questline.quests.count }} quest{{ questline.quests.count|pluralize }}</span>
-        {# popovertarget opens/closes the list with no JS; renders valid, JS flips it to errors #}
+        {# popovertarget opens/closes the list with no JS; renders valid, JS flips it to errors. autocomplete=off: Firefox would otherwise restore the JS-enabled state on reload #}
         <button class="map-tool map-tool-status"
                 type="button"
                 popovertarget="map-errors-list"
                 data-map-errors-button
+                autocomplete="off"
                 disabled>
           <span data-map-errors-label>✓ NO PROBLEMS</span>
         </button>

@@ -10,8 +10,10 @@
     <div class="gate-box">
       <header class="gate-brand">
         <div class="logo-diamond">◆</div>
-        <h1 class="gate-title">QUESTLINE</h1>
-        <p class="gate-tagline"><a class="pixel-link" href="{% url 'explore' %}">EXPLORE PUBLIC QUESTLINES →</a></p>
+        <h1 class="gate-title">QUESTLINES</h1>
+        <p class="gate-tagline">
+          <a class="pixel-link" href="{% url 'explore' %}">EXPLORE PUBLIC QUESTLINES →</a>
+        </p>
       </header>
       <section class="gate-card">
         <h2 class="card-heading">✦ CREATE YOUR ADVENTURER</h2>
@@ -42,7 +44,7 @@
         </form>
         <footer class="card-foot">
           Already sworn in? <a class="pixel-link"
-             href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">RETURN TO THE GATES →</a>
+    href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">RETURN TO THE GATES →</a>
         </footer>
       </section>
     </div>
