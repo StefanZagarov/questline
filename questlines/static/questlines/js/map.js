@@ -417,12 +417,6 @@ previewDialog.querySelector(".preview-close").addEventListener("click", (e) => {
   previewDialog.close();
 });
 
-// Backdrop click: showModal() reports a ::backdrop hit as target === the dialog
-// itself; a click on .preview-panel targets a child, so this only fires outside.
-previewDialog.addEventListener("click", (e) => {
-  if (e.target === previewDialog) previewDialog.close();
-});
-
 previewDialog.addEventListener("close", () => {
   previewedGroup?.classList.remove("is-previewing");
   previewedGroup = null;

@@ -463,7 +463,163 @@
   outline-offset: 2px;
 }
 
+.ql-draft-dialog {
+  width: min(580px, calc(100vw - 32px));
+  margin: auto;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--card);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(20, 16, 10, 0.45);
+}
+.ql-draft-dialog:modal {
+  overscroll-behavior: contain;
+}
+.ql-draft-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(26, 19, 8, 0.58);
+}
+.ql-draft-body {
+  position: relative;
+  padding: 36px;
+}
+.ql-draft-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--ink);
+  background: var(--card-2);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(58, 44, 21, 0.35);
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ql-draft-close:hover {
+  color: #f0e2bc;
+  background: var(--ink);
+}
+.ql-draft-close:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.ql-draft-kicker {
+  margin: 0 0 8px;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--gold-deep);
+}
+.ql-draft-title {
+  margin: 0;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 1px;
+  color: var(--ink-dark);
+  overflow-wrap: anywhere;
+}
+.ql-draft-title span {
+  color: var(--gold-deep);
+}
+.ql-draft-warning {
+  margin: 14px 0 24px;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--muted-2);
+}
+.ql-draft-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.ql-draft-option {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+}
+.ql-draft-option-hint {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--muted-2);
+}
+.ql-draft-option-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 12px;
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(58, 44, 21, 0.35);
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.ql-draft-option-btn--copy {
+  color: var(--ink-dark);
+  background: var(--gold-bright);
+}
+.ql-draft-option-btn--copy:hover {
+  background: var(--gold);
+}
+.ql-draft-option-btn--reset {
+  color: #f0e2bc;
+  background: #a1341f;
+}
+.ql-draft-option-btn--reset:hover {
+  background: #7f2618;
+}
+.ql-draft-option-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 rgba(58, 44, 21, 0.35);
+}
+.ql-draft-cancel {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 12px;
+  color: var(--ink);
+  background: var(--card-2);
+  border: 3px solid var(--ink);
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.ql-draft-cancel:hover {
+  background: var(--paper);
+}
+.ql-draft-close:focus-visible,
+.ql-draft-option-btn:focus-visible,
+.ql-draft-cancel:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.ql-draft-option-btn--copy:focus-visible {
+  outline-color: var(--ink-dark);
+}
+
 @media (max-width: 460px) {
+  .ql-draft-body {
+    padding: 28px 20px 20px;
+  }
+  .ql-draft-title {
+    font-size: 26px;
+  }
+  .ql-draft-options {
+    grid-template-columns: 1fr;
+  }
   .ql-delete-form {
     padding: 24px 20px 20px;
   }

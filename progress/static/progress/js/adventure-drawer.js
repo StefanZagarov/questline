@@ -375,10 +375,6 @@ drawer.querySelector(".preview-close").addEventListener("click", (event) => {
   drawer.close();
 });
 
-drawer.addEventListener("click", (event) => {
-  if (event.target === drawer) drawer.close();
-});
-
 // Saves an Objective's new value, but only one save per Objective may be on its way at a time
 // If a save is still on its way, the new value waits its turn (a newer value replaces an older waiting one)
 function saveObjectiveValue(questId, objectiveId, value) {

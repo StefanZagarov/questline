@@ -26,7 +26,6 @@
         <div class="quest-name">{{ questline.title }}</div>
       </div>
       <div class="topbar-actions">
-        <div class="lv-badge" data-lv>LV 3</div>
         <form method="POST" action="{% url 'logout' %}">
           {% csrf_token %}
           <button class="leave-btn">LEAVE ⇥</button>

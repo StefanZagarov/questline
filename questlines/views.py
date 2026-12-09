@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -93,6 +94,13 @@ class EditQuestlineView(LoginRequiredMixin, views.UpdateView):
     def get_success_url(self):
         return reverse("map-edit", kwargs={"pk": self.object.pk})
 
+    # Deny curl and other ways to attempt editing a questline that is not in Draft status
+    def get_object(self, queryset=None):
+        questline = super().get_object(queryset)
+        if questline.status != Questline.Status.DRAFT:
+            raise PermissionDenied
+        return questline
+
 
 class UpdateQuestlineStatusView(LoginRequiredMixin, views.UpdateView):
     model = Questline
@@ -115,6 +123,14 @@ class UpdateQuestlineStatusView(LoginRequiredMixin, views.UpdateView):
                 extra_tags=error.code or "",
             )
         return redirect("home")
+
+    # By this point, the questline is validated and what is left is to remove the progress (enrollment) because going to draft resests progress by the app's design
+    @transaction.atomic
+    def form_valid(self, form):
+        if self.object.status == Questline.Status.DRAFT:
+            self.object.enrollment_set.all().delete()
+
+        return super().form_valid(form)
 
 
 class DeleteQuestlineView(LoginRequiredMixin, views.DeleteView):
@@ -156,6 +172,12 @@ class EditMapView(LoginRequiredMixin, views.DetailView):
     def get_queryset(self):
         return Questline.objects.filter(author=self.request.user)
 
+    def get_object(self, queryset=None):
+        questline = super().get_object(queryset)
+        if questline.status != Questline.Status.DRAFT:
+            raise PermissionDenied
+        return questline
+
 
 class CreateQuestView(LoginRequiredMixin, ObjectiveSaveMixin, views.CreateView):
     model = Quest
@@ -168,6 +190,8 @@ class CreateQuestView(LoginRequiredMixin, ObjectiveSaveMixin, views.CreateView):
         questline = get_object_or_404(
             Questline, pk=self.kwargs["pk"], author=self.request.user
         )
+        if questline.status != Questline.Status.DRAFT:
+            raise PermissionDenied
         form.instance.questline = questline  # FK wants an instance, not a pk
 
         # We first validate the objectives, we return either an error if a field is invalid, and stop the saving, or continue with saving the quest and objectives if there are no errors
@@ -211,6 +235,12 @@ class EditQuestView(LoginRequiredMixin, ObjectiveSaveMixin, views.UpdateView):
     def get_queryset(self):
         return Quest.objects.filter(questline__author=self.request.user)
 
+    def get_object(self, queryset=None):
+        quest = super().get_object(queryset)
+        if quest.questline.status != Questline.Status.DRAFT:
+            raise PermissionDenied
+        return quest
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         # This URL carries the QUEST's pk, so the questline comes off the quest.
@@ -251,6 +281,12 @@ class MoveQuestView(LoginRequiredMixin, views.UpdateView):
     def get_queryset(self):
         return Quest.objects.filter(questline__author=self.request.user)
 
+    def get_object(self, queryset=None):
+        quest = super().get_object(queryset)
+        if quest.questline.status != Questline.Status.DRAFT:
+            raise PermissionDenied
+        return quest
+
     def form_valid(self, form):
         self.object = form.save()
 
@@ -273,6 +309,8 @@ class DeleteQuestView(LoginRequiredMixin, views.View):
         quest = get_object_or_404(
             Quest, pk=kwargs["pk"], questline__author=request.user
         )
+        if quest.questline.status != Questline.Status.DRAFT:
+            raise PermissionDenied
         quest_id = quest.pk  # read it first — delete() sets .pk to None
         quest.delete()
         return JsonResponse({"id": quest_id})

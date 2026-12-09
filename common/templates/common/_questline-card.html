@@ -10,71 +10,76 @@
   card resolves the current user's progress from progress_by_questline.
 {% endcomment %}
 <article class="ql-card">
-  {% comment %}
+  {% with card_progress=progress_by_questline|get_item:questline.pk %}
+    {% comment %}
     Presentation only. The menu opens natively through <details>; wire its status
     and delete buttons to their forms/endpoints and expose the current status to
     assistive technology.
-  {% endcomment %}
-  <details class="ql-card-menu">
-    <summary class="ql-card-menu-trigger" aria-label="Manage questline">
-      <span aria-hidden="true">⋮</span>
-    </summary>
-    <div class="ql-card-menu-panel">
-      <span class="ql-card-menu-label">STATUS</span>
-      <form method="POST" action="{% url 'questline-status' questline.pk %}">
-        {% csrf_token %}
-        <button name="status"
-                value="public"
-                class="ql-card-menu-action ql-card-menu-action--public">
-          <span aria-hidden="true">★</span>
-          <span>PUBLIC</span>
+    {% endcomment %}
+    <details class="ql-card-menu">
+      <summary class="ql-card-menu-trigger" aria-label="Manage questline">
+        <span aria-hidden="true">⋮</span>
+      </summary>
+      <div class="ql-card-menu-panel">
+        <span class="ql-card-menu-label">STATUS</span>
+        <form method="POST" action="{% url 'questline-status' questline.pk %}">
+          {% csrf_token %}
+          <button name="status"
+                  value="public"
+                  class="ql-card-menu-action ql-card-menu-action--public">
+            <span aria-hidden="true">★</span>
+            <span>PUBLIC</span>
+          </button>
+          <button name="status"
+                  value="private"
+                  class="ql-card-menu-action ql-card-menu-action--private">
+            <span aria-hidden="true">◉</span>
+            <span>PRIVATE</span>
+          </button>
+          <button name="status"
+                  value="draft"
+                  class="ql-card-menu-action ql-card-menu-action--draft"
+                  data-questline-draft-btn
+                  data-questline-title="{{ questline.title }}"
+                  data-questline-status-url="{% url 'questline-status' questline.pk %}"
+                  data-questline-duplicate-url="{% url 'questline-duplicate' questline.pk %}"
+                  {% if card_progress %}data-questline-progress{% endif %}>
+            <span aria-hidden="true">✎</span>
+            <span>DRAFT</span>
+          </button>
+        </form>
+        <div class="ql-card-menu-divider"></div>
+        <form method="POST" action={% url 'questline-duplicate' questline.pk %}>
+          {% csrf_token %}
+          <button class="ql-card-menu-action">
+            <svg width="12"
+                 height="12"
+                 viewBox="0 0 12 12"
+                 fill="currentColor"
+                 shape-rendering="crispEdges"
+                 aria-hidden="true">
+              <path d="M0 0h8v4H6V2H2v4h2v2H0z" />
+              <path d="M4 4h8v8H4z" />
+            </svg>
+            <span>DUPLICATE</span>
+          </button>
+        </form>
+        <div class="ql-card-menu-divider"></div>
+        <button class="ql-card-menu-action ql-card-menu-delete"
+                type="button"
+                data-open-questline-delete
+                data-delete-url="{% url 'questline-delete' questline.pk %}"
+                data-questline-title="{{ questline.title }}">
+          <span aria-hidden="true">🗑</span>
+          <span>DELETE MAP</span>
         </button>
-        <button name="status"
-                value="private"
-                class="ql-card-menu-action ql-card-menu-action--private">
-          <span aria-hidden="true">◉</span>
-          <span>PRIVATE</span>
-        </button>
-        <button name="status"
-                value="draft"
-                class="ql-card-menu-action ql-card-menu-action--draft">
-          <span aria-hidden="true">✎</span>
-          <span>DRAFT</span>
-        </button>
-      </form>
-      <div class="ql-card-menu-divider"></div>
-      <form method="POST" action={% url 'questline-duplicate' questline.pk %}>
-        {% csrf_token %}
-        <button class="ql-card-menu-action">
-          <svg width="12"
-               height="12"
-               viewBox="0 0 12 12"
-               fill="currentColor"
-               shape-rendering="crispEdges"
-               aria-hidden="true">
-            <path d="M0 0h8v4H6V2H2v4h2v2H0z" />
-            <path d="M4 4h8v8H4z" />
-          </svg>
-          <span>DUPLICATE</span>
-        </button>
-      </form>
-      <div class="ql-card-menu-divider"></div>
-      <button class="ql-card-menu-action ql-card-menu-delete"
-              type="button"
-              data-open-questline-delete
-              data-delete-url="{% url 'questline-delete' questline.pk %}"
-              data-questline-title="{{ questline.title }}">
-        <span aria-hidden="true">🗑</span>
-        <span>DELETE MAP</span>
-      </button>
+      </div>
+    </details>
+    <div class="ql-card-top">
+      <div class="ql-tag">{{ questline.category }}</div>
     </div>
-  </details>
-  <div class="ql-card-top">
-    <div class="ql-tag">{{ questline.category }}</div>
-  </div>
-  <h3 class="ql-title">{{ questline.title }}</h3>
-  <p class="ql-desc">{{ questline.description }}</p>
-  {% with card_progress=progress_by_questline|get_item:questline.pk %}
+    <h3 class="ql-title">{{ questline.title }}</h3>
+    <p class="ql-desc">{{ questline.description }}</p>
     {% if card_progress %}
       {% widthratio card_progress.main_progress_bar 1 100 as main_progress_percent %}
       <div>

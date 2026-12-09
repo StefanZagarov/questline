@@ -1,5 +1,6 @@
 from django import forms
 
+from progress.models import Enrollment
 from questlines.models import ChecklistObjective, Quest, Questline, SliderObjective
 from questlines.validation import (
     validate_questline,
@@ -34,6 +35,7 @@ class QuestlineStatusForm(forms.ModelForm):
         # check (run before clean()) has already caught it and added an error
         requested_status = cleaned_data.get("status", None)
 
+        # Leaving Draft - validation
         if (
             requested_status is not None
             and current_status == Questline.Status.DRAFT
@@ -46,6 +48,20 @@ class QuestlineStatusForm(forms.ModelForm):
                     for error in errors
                 ]
                 raise forms.ValidationError(validation_errors)  # type: ignore[arg-type]
+        # Entering Draft - validation
+        elif (
+            requested_status is not None
+            and current_status != Questline.Status.DRAFT
+            and requested_status == Questline.Status.DRAFT
+        ):
+            reset_progress = self.data.get("reset_progress")
+            enrollment_exists = self.instance.enrollment_set.exists()
+
+            if enrollment_exists and reset_progress != "confirm":
+                raise forms.ValidationError(
+                    "Questline could not be moved. Please reload and try again",
+                    "progress_not_cleared",
+                )
 
         # *
         return cleaned_data

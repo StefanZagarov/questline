@@ -48,12 +48,6 @@ document.querySelectorAll("[data-close-drawer]").forEach((button) => {
   });
 });
 
-// Backdrop click: showModal() reports a ::backdrop hit as target === the dialog
-// itself; a click inside the form targets a child, so this only fires outside.
-drawer.addEventListener("click", (event) => {
-  if (event.target === drawer) drawer.close();
-});
-
 form.elements.is_optional.addEventListener("change", () => {
   filterPrerequisiteList();
 });
