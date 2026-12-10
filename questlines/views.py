@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views import generic as views
 
+from questlines.constants import QUEST_LIMIT
 from questlines.forms import (
     CreateQuestlineForm,
     MoveQuestForm,
@@ -150,6 +151,11 @@ class PublicQuestlineDetailView(views.DetailView):
     def get_queryset(self):
         return Questline.objects.filter(status=Questline.Status.PUBLIC)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["quest_count"] = self.object.quests.count()
+        return context
+
 
 class EditMapView(LoginRequiredMixin, views.DetailView):
     model = Questline
@@ -159,6 +165,8 @@ class EditMapView(LoginRequiredMixin, views.DetailView):
     # carries the add-quest drawer — so we add a blank one ourselves.
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["quest_count"] = self.object.quests.count()
+        context["quest_count_limit"] = QUEST_LIMIT
         # Unbound (no data) — it only renders here; CreateQuestView validates it.
         # questline_pk scopes the prerequisite dropdown to this questline's quests.
         context["form"] = QuestForm(questline_pk=self.object.pk)
@@ -193,6 +201,19 @@ class CreateQuestView(LoginRequiredMixin, ObjectiveSaveMixin, views.CreateView):
         if questline.status != Questline.Status.DRAFT:
             raise PermissionDenied
         form.instance.questline = questline  # FK wants an instance, not a pk
+
+        quests_count = questline.quests.count()
+        if quests_count >= QUEST_LIMIT:
+            return JsonResponse(
+                {
+                    "errors": {
+                        "__all__": [
+                            {"message": f"Can't have more than {QUEST_LIMIT} quests"}
+                        ]
+                    }
+                },
+                status=400,
+            )
 
         # We first validate the objectives, we return either an error if a field is invalid, and stop the saving, or continue with saving the quest and objectives if there are no errors
         objectives, errors = self.validate_objectives()

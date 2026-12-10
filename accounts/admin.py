@@ -2,8 +2,6 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 
-from accounts.models import Profile
-
 UserModel = get_user_model()
 
 
@@ -11,5 +9,3 @@ UserModel = get_user_model()
 class AppUserAdmin(UserAdmin):
     pass
 
-
-admin.site.register(Profile)

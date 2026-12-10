@@ -154,12 +154,13 @@ def reaches_root(quest_id, root_id, prerequisite_dict, visiting, quests_to_root)
 
     visiting.add(quest_id)
 
-    found_root = any(
-        reaches_root(
+    found_root = False
+    for prerequisite in prerequisite_dict.get(quest_id, []):
+        if reaches_root(
             prerequisite.id, root_id, prerequisite_dict, visiting, quests_to_root
-        )
-        for prerequisite in prerequisite_dict.get(quest_id, [])
-    )
+        ):
+            found_root = True
+            break
 
     visiting.remove(quest_id)
 
@@ -206,16 +207,17 @@ def quest_loops(quest_id, prerequisite_dict, visiting, valid_quests, looping_que
 
     visiting.append(quest_id)
 
-    found_loop = any(
-        quest_loops(
+    found_loop = False
+    for prerequisite in prerequisite_dict.get(quest_id, []):
+        if quest_loops(
             prerequisite.id,
             prerequisite_dict,
             visiting,
             valid_quests,
             looping_quest_ids,
-        )
-        for prerequisite in prerequisite_dict.get(quest_id, [])
-    )
+        ):
+            found_loop = True
+            break
 
     visiting.pop()
 

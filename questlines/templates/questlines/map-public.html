@@ -81,7 +81,7 @@
                  data-quest-id="{{ quest.pk }}"
                  data-preview="{{ quest.preview_json }}"
                  data-quest-index="{{ forloop.counter }}"
-                 data-quest-total="{{ questline.quests.count }}"
+                 data-quest-total="{{ quest_count }}"
                  style="left:{{ quest.coord_x }}px;
                         top:{{ quest.coord_y }}px"
                  data-prerequisites="{% for prerequisite in quest.prerequisite_quests.all %}{{ prerequisite.pk }}{% if not forloop.last %},{% endif %}{% endfor %}">

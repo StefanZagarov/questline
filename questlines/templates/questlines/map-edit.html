@@ -63,12 +63,18 @@
       {# the toolbar acts on the canvas, so it docks to the canvas #}
       <div class="map-toolbar">
         {# a button, not a link: it acts on this page rather than navigating #}
-        <button class="map-tool map-tool-primary" type="button" data-open-drawer>+ ADD QUEST</button>
+        <button class="map-tool map-tool-primary"
+                type="button"
+                {% if quest_count >= quest_count_limit %}disabled{% endif %}
+                data-open-drawer>+ ADD QUEST</button>
         <a class="map-tool map-tool-primary"
            type="button"
            href="{% url 'questline-edit' questline.pk %}">~ EDIT QUESTLINE</a>
         <span class="map-toolbar-sep"></span>
-        <span class="map-toolbar-count" data-quest-count>{{ questline.quests.count }} quest{{ questline.quests.count|pluralize }}</span>
+        <span class="map-toolbar-count" data-quest-count>{{ quest_count }} / {{ quest_count_limit }} quests</span>
+        {% if quest_count >= quest_count_limit %}
+          <span class="map-toolbar-limit">· QUEST LIMIT REACHED</span>
+        {% endif %}
         {# popovertarget opens/closes the list with no JS; renders valid, JS flips it to errors. autocomplete=off: Firefox would otherwise restore the JS-enabled state on reload #}
         <button class="map-tool map-tool-status"
                 type="button"
@@ -78,7 +84,10 @@
                 disabled>
           <span data-map-errors-label>✓ NO PROBLEMS</span>
         </button>
-        <div class="map-errors-list" id="map-errors-list" popover data-map-errors-list></div>
+        <div class="map-errors-list"
+             id="map-errors-list"
+             popover
+             data-map-errors-list></div>
       </div>
       <div class="map-canvas">
         <svg class="map-edges" data-edges>
@@ -91,7 +100,7 @@
                data-move-url="{% url 'quest-move' quest.pk %}"
                data-preview="{{ quest.preview_json }}"
                data-quest-index="{{ forloop.counter }}"
-               data-quest-total="{{ questline.quests.count }}"
+               data-quest-total="{{ quest_count }}"
                data-prerequisites="{% for prerequisite in quest.prerequisite_quests.all %}{{ prerequisite.pk }}{% if not forloop.last %},{% endif %}{% endfor %}">
             {% comment %}
               Revealed on hover of the qgroup. Each button carries its own URL and
@@ -137,7 +146,9 @@
             </a>
             {# both show only once JS adds .is-invalid to this .qgroup #}
             <span class="qcard-marker" aria-hidden="true">!</span>
-            <div class="quest-errors" id="quest-errors-{{ quest.pk }}" data-quest-errors></div>
+            <div class="quest-errors"
+                 id="quest-errors-{{ quest.pk }}"
+                 data-quest-errors></div>
           </div>
         {% empty %}
           <div class="map-empty" data-empty>

@@ -116,6 +116,13 @@
   letter-spacing: 2px;
   color: var(--muted);
 }
+/* Shown next to the counter once the map is full; the same red as form errors. */
+.map-toolbar-limit {
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #a1341f;
+}
 .map-tool {
   font-family: "Pixelify Sans", sans-serif;
   font-size: 12px;
@@ -144,6 +151,16 @@
 .map-tool-primary:hover {
   background: var(--gold-bright);
   color: var(--ink-dark);
+}
+/* Map is at the Quest limit: flat, faded and inert, so it no longer reads as a button. */
+.map-tool:disabled,
+.map-tool:disabled:hover {
+  background: var(--card-2);
+  color: var(--muted);
+  border-color: var(--muted);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
 }
 
 .map-canvas {
