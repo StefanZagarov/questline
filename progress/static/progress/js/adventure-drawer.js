@@ -14,6 +14,9 @@ const adventureNoteField = drawer.querySelector("[data-adventure-note]");
 const adventureNoteStatus = drawer.querySelector(
   "[data-adventure-note-status]",
 );
+const questlineUpdatedAtEl = document.querySelector(
+  "[data-questline-updated-at]",
+);
 
 let selectedAdventureNoteUpdateUrl = "";
 // The opened quest's note as last confirmed by the server
@@ -339,6 +342,9 @@ async function sendAdventureNote(
     // Save the new input field value to the page data only if the data is succesfully saved in the database. This allows for the drawer to display the updated value on next opening
     if (response.ok) {
       updateAdventureNoteConfirmed(questId, noteContent);
+
+      questlineUpdatedAtEl.dataset.questlineUpdatedAt =
+        responseData.questline_updated_at;
     }
 
     if (selectedAdventureNoteUpdateUrl !== updateUrl) {
@@ -420,6 +426,9 @@ async function sendObjectiveValue(questId, objectiveId, sentValue) {
     } else {
       updateObjectiveConfirmed(responseData, sentValue);
       updateDrawerObjective(questId, objectiveId, "");
+
+      questlineUpdatedAtEl.dataset.questlineUpdatedAt =
+        responseData.questline_updated_at;
     }
     // catch handles missing responses, connection failures, and unreadable responses.
   } catch {

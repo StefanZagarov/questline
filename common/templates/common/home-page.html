@@ -2,7 +2,7 @@
 {% load static %}
 {% block extra_js %}
   {% if user.is_authenticated %}
-    <script src="{% static 'common/js/script.js'%}" defer></script>
+    <script src="{% static 'common/js/cardMenu.js'%}" defer></script>
     <script src="{% static 'common/js/delete.js'%}" defer></script>
     <script src="{% static 'common/js/moveToDraft.js'%}" defer></script>
   {% endif %}
@@ -13,6 +13,9 @@
 {% block content %}
   <div class="page">
     {% if user.is_authenticated %}
+      <div hidden
+           data-questline-updated-at="{{ questline_updated_at.timestamp }}"
+           data-questline-updated-at-url="{% url 'get-latest-questline-updated-at' %}"></div>
       <h1 class="hero-title">WELCOME BACK, {{ user.username }}</h1>
       <p class="hero-sub">Pick up where you left off</p>
       <section class="ql-section ql-section--public">

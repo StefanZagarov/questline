@@ -2,9 +2,11 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.views import generic as views
 
 from questlines.constants import QUEST_LIMIT
@@ -142,6 +144,12 @@ class DeleteQuestlineView(LoginRequiredMixin, views.DeleteView):
     def get_queryset(self):
         return Questline.objects.filter(author=self.request.user)
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        self.request.user.questline_deleted_at = timezone.now()
+        self.request.user.save(update_fields=["questline_deleted_at"])
+        return response
+
 
 class PublicQuestlineDetailView(views.DetailView):
     model = Questline
@@ -149,7 +157,12 @@ class PublicQuestlineDetailView(views.DetailView):
 
     # DetailView automatically gets the questline's pk from the url and returns that specific instance
     def get_queryset(self):
-        return Questline.objects.filter(status=Questline.Status.PUBLIC)
+        is_public = Q(status=Questline.Status.PUBLIC)
+        if not self.request.user.is_authenticated:
+            return Questline.objects.filter(is_public)
+
+        is_own_private = Q(author=self.request.user, status=Questline.Status.PRIVATE)
+        return Questline.objects.filter(is_public | is_own_private)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -176,15 +189,14 @@ class EditMapView(LoginRequiredMixin, views.DetailView):
 
     # get_object() searches whatever this returns, so narrowing it means someone
     # else's pk simply isn't found → 404 (which leaks less than a 403).
-    # TODO: becomes "mine OR public" once publishing exists.
     def get_queryset(self):
         return Questline.objects.filter(author=self.request.user)
 
-    def get_object(self, queryset=None):
-        questline = super().get_object(queryset)
+    def get(self, request, *args, **kwargs):
+        questline = self.get_object()
         if questline.status != Questline.Status.DRAFT:
-            raise PermissionDenied
-        return questline
+            return redirect("map-public", pk=questline.pk)
+        return super().get(request, *args, **kwargs)
 
 
 class CreateQuestView(LoginRequiredMixin, ObjectiveSaveMixin, views.CreateView):
@@ -222,6 +234,7 @@ class CreateQuestView(LoginRequiredMixin, ObjectiveSaveMixin, views.CreateView):
 
         # Not super().form_valid() — that saves AND redirects; we only want the save.
         self.object = form.save()  # ModelForm.save() writes the M2M rows too
+        self.object.questline.update_modified_date()  # For multiple open tabs to get newest data
         self.save_objectives(self.object, objectives)
 
         # The reply the view sends back to a JS fetch() call when a quest is created — because this endpoint is hit by AJAX, not a normal form POST. (currently the returned body is thrown away from JS since the page reloads when the 201 is received)
@@ -277,6 +290,7 @@ class EditQuestView(LoginRequiredMixin, ObjectiveSaveMixin, views.UpdateView):
 
         # Not super().form_valid() — that saves AND redirects; we only want the save.
         self.object = form.save()  # UpdateView already attached the instance
+        self.object.questline.update_modified_date()  # For multiple open tabs to get newest data
         self.save_objectives(self.object, objectives)
 
         return JsonResponse(
@@ -310,11 +324,13 @@ class MoveQuestView(LoginRequiredMixin, views.UpdateView):
 
     def form_valid(self, form):
         self.object = form.save()
+        self.object.questline.update_modified_date()  # For multiple open tabs to get newest data
 
         return JsonResponse(
             {
                 "coord_x": self.object.coord_x,
                 "coord_y": self.object.coord_y,
+                "questline_updated_at": self.object.questline.updated_at.timestamp(),
             },
         )
 
@@ -334,4 +350,14 @@ class DeleteQuestView(LoginRequiredMixin, views.View):
             raise PermissionDenied
         quest_id = quest.pk  # read it first — delete() sets .pk to None
         quest.delete()
+        quest.questline.update_modified_date()  # For multiple open tabs to get newest data
+
         return JsonResponse({"id": quest_id})
+
+
+class GetQuestlineUpdatedAtView(LoginRequiredMixin, views.View):
+    def get(self, request, pk):
+        questline = get_object_or_404(Questline, pk=pk, author=request.user)
+        return JsonResponse(
+            {"updated_at": questline.updated_at.timestamp()}, status=200
+        )

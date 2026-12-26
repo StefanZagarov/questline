@@ -29,6 +29,10 @@ class Questline(models.Model):
         max_length=9, choices=Status.choices, default=Status.DRAFT
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def update_modified_date(self):
+        self.save(update_fields=["updated_at"])
 
     def __str__(self):
         return self.title

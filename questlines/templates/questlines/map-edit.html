@@ -35,6 +35,9 @@
   </header>
 {% endblock %}
 {% block content %}
+  <div hidden
+       data-questline-updated-at="{{ questline.updated_at.timestamp }}"
+       data-questline-updated-at-url="{% url 'get-questline-updated-at' questline.pk %}"></div>
   <main class="map-page">
     <div class="map-heading-row">
       <a class="map-back"
@@ -72,9 +75,7 @@
            href="{% url 'questline-edit' questline.pk %}">~ EDIT QUESTLINE</a>
         <span class="map-toolbar-sep"></span>
         <span class="map-toolbar-count" data-quest-count>{{ quest_count }} / {{ quest_count_limit }} quests</span>
-        {% if quest_count >= quest_count_limit %}
-          <span class="map-toolbar-limit">· QUEST LIMIT REACHED</span>
-        {% endif %}
+        {% if quest_count >= quest_count_limit %}<span class="map-toolbar-limit">· QUEST LIMIT REACHED</span>{% endif %}
         {# popovertarget opens/closes the list with no JS; renders valid, JS flips it to errors. autocomplete=off: Firefox would otherwise restore the JS-enabled state on reload #}
         <button class="map-tool map-tool-status"
                 type="button"

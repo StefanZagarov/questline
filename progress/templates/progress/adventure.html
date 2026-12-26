@@ -57,6 +57,9 @@
   </header>
 {% endblock %}
 {% block content %}
+  <div hidden
+       data-questline-updated-at="{{ enrollment.questline.updated_at.timestamp }}"
+       data-questline-updated-at-url="{% url 'get-questline-updated-at' enrollment.questline.pk %}"></div>
   <main class="map-page adventure-page">
     <!-- Page heading and navigation back to the home page. -->
     <header class="adventure-heading">

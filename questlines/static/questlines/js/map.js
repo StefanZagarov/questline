@@ -384,11 +384,17 @@ document.querySelectorAll(".qgroup[data-move-url]").forEach((group) => {
       body,
     });
 
-    // Nothing to do on success — the card is already there. On failure the page
-    // is lying about what's stored, so reload to the truth.
+    // On failure the page is lying about what's stored, so reload to the truth.
     if (!response.ok) {
       window.location.reload();
+      return;
     }
+
+    const data = await response.json();
+    const questlineUpdatedAtEl = document.querySelector(
+      "[data-questline-updated-at]",
+    );
+    questlineUpdatedAtEl.dataset.questlineUpdatedAt = data.questline_updated_at;
   });
 
   // The browser can revoke a pointer mid-drag (OS gesture, interrupted touch) —

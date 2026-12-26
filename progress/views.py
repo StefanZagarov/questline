@@ -154,6 +154,7 @@ class StartAdventureView(LoginRequiredMixin, views.View):
                 )
             # 9. Insert all initial progress rows together.
             ObjectiveProgress.objects.bulk_create(progress_rows)
+            questline.update_modified_date()  # For multiple open tabs to get newest data
 
         return redirect("adventure", pk=enrollment.pk)
 
@@ -233,6 +234,8 @@ class UpdateObjectiveProgressView(LoginRequiredMixin, views.View):
         else:
             return JsonResponse({"error": "Unsupported objective type."}, status=400)
 
+        enrollment.questline.update_modified_date()  # For multiple open tabs to get newest data
+
         # Send the recalculated, JSON-safe UI state to JavaScript.
         updated_state = get_questline_progress(enrollment)
         changed_objective = updated_state["quests"][objective.quest_id]["objectives"][
@@ -259,6 +262,7 @@ class UpdateObjectiveProgressView(LoginRequiredMixin, views.View):
             "optional_questline_progress_ratio": updated_state[
                 "optional_questline_progress_ratio"
             ],
+            "questline_updated_at": enrollment.questline.updated_at.timestamp(),
         }
         return JsonResponse(updated_state_json, status=200)
 
@@ -279,7 +283,13 @@ class UpdateAdventureNoteView(LoginRequiredMixin, views.View):
 
         if content_data == "":
             self.model.objects.filter(enrollment=enrollment, quest=quest).delete()
-            return JsonResponse({"success": True}, status=200)
+            enrollment.questline.update_modified_date()  # For multiple open tabs to get newest data
+            questline_updated_at = enrollment.questline.updated_at.timestamp()
+
+            return JsonResponse(
+                {"questline_updated_at": questline_updated_at, "success": True},
+                status=200,
+            )
 
         note, created = self.model.objects.update_or_create(
             enrollment=enrollment,
@@ -289,4 +299,9 @@ class UpdateAdventureNoteView(LoginRequiredMixin, views.View):
             },  # defaults is the value setting argument
         )
 
-        return JsonResponse({"success": True}, status=200)
+        enrollment.questline.update_modified_date()  # For multiple open tabs to get newest data
+        questline_updated_at = enrollment.questline.updated_at.timestamp()
+
+        return JsonResponse(
+            {"questline_updated_at": questline_updated_at, "success": True}, status=200
+        )

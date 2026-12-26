@@ -1,6 +1,9 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.db.models.functions import Lower
-from django.views.generic import ListView
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.generic import ListView, View
 
 from progress.models import Enrollment
 from progress.services import get_questline_progress
@@ -23,6 +26,11 @@ class HomePageView(ListView):
         context["drafts"] = mine.filter(status=Questline.Status.DRAFT)
         context["private"] = mine.filter(status=Questline.Status.PRIVATE)
         context["public"] = mine.filter(status=Questline.Status.PUBLIC)
+        context["questline_updated_at"] = (
+            self.request.user.get_questlines_changed_at()
+            if self.request.user.is_authenticated
+            else None
+        )
 
         progress_by_questline = {}
 
@@ -47,6 +55,19 @@ class HomePageView(ListView):
         context["progress_by_questline"] = progress_by_questline
 
         return context
+
+
+class GetLatestQuestlineUpdatedAtView(LoginRequiredMixin, View):
+    def get(self, request):
+        questlines_changed_at = request.user.get_questlines_changed_at()
+        return JsonResponse(
+            {
+                "updated_at": questlines_changed_at.timestamp()
+                if questlines_changed_at is not None
+                else None
+            },
+            status=200,
+        )
 
 
 class ExploreQuestlinesView(ListView):

@@ -16,6 +16,11 @@ urlpatterns = [
         name="questline-delete",
     ),
     path(
+        "<int:pk>/get-questline-updated-at",
+        views.GetQuestlineUpdatedAtView.as_view(),
+        name="get-questline-updated-at",
+    ),
+    path(
         "<int:pk>/accept/", views.AcceptQuestlineView.as_view(), name="questline-accept"
     ),
     path(
