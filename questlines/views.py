@@ -144,6 +144,7 @@ class DeleteQuestlineView(LoginRequiredMixin, views.DeleteView):
     def get_queryset(self):
         return Questline.objects.filter(author=self.request.user)
 
+    # A deleted Questline leaves no updated_at behind, so stamp the user instead (for multiple open tabs)
     def form_valid(self, form):
         response = super().form_valid(form)
         self.request.user.questline_deleted_at = timezone.now()

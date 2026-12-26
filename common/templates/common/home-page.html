@@ -13,6 +13,7 @@
 {% block content %}
   <div class="page">
     {% if user.is_authenticated %}
+      {# Multiple open tabs: read by focusChange.js; the stamp includes deleted Questlines #}
       <div hidden
            data-questline-updated-at="{{ questline_updated_at.timestamp }}"
            data-questline-updated-at-url="{% url 'get-latest-questline-updated-at' %}"></div>

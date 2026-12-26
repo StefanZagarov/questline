@@ -26,6 +26,7 @@ class HomePageView(ListView):
         context["drafts"] = mine.filter(status=Questline.Status.DRAFT)
         context["private"] = mine.filter(status=Questline.Status.PRIVATE)
         context["public"] = mine.filter(status=Questline.Status.PUBLIC)
+        # Home page's stamp for multiple open tabs: newest Questline change, deletes included
         context["questline_updated_at"] = (
             self.request.user.get_questlines_changed_at()
             if self.request.user.is_authenticated
@@ -57,6 +58,7 @@ class HomePageView(ListView):
         return context
 
 
+# Home page's endpoint for multiple open tabs: same value as the page's stamp, fetched by focusChange.js
 class GetLatestQuestlineUpdatedAtView(LoginRequiredMixin, View):
     def get(self, request):
         questlines_changed_at = request.user.get_questlines_changed_at()
